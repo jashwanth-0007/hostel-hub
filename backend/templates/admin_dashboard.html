@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            background: #f1f5f9;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 230px;
+            height: 100vh;
+            background: #1e293b;
+            color: white;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 10px;
+            margin: 10px 0;
+            text-decoration: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover {
+            background: #334155;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            padding: 25px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        /* Buttons */
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .approve { background: green; }
+        .reject { background: red; }
+        .resolve { background: #16a34a; }
+
+        /* Form */
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        /* Hide sections */
+        .section {
+            display: none;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>🏠 Admin</h2>
+
+    <a onclick="showSection('students')">Students</a>
+    <a onclick="showSection('requests')">Room Requests</a>
+    <a onclick="showSection('complaints')">Complaints</a>
+    <a onclick="showSection('rooms')">Rooms</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+    <h2>Admin Dashboard</h2>
+
+    <!-- STUDENTS -->
+    <div id="students" class="card section">
+        <h3>Students</h3>
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Room</th>
+            </tr>
+
+            {% for s in students %}
+            <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.email }}</td>
+                <td>{{ s.room_no or "Not Assigned" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- ROOM REQUESTS -->
+    <div id="requests" class="card section">
+        <h3>Room Requests</h3>
+
+        <table>
+            <tr>
+                <th>Student</th>
+                <th>Room</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for r in requests %}
+            <tr>
+                <td>{{ r.name }}</td>
+                <td>{{ r.requested_room }}</td>
+                <td>{{ r.status }}</td>
+                <td>
+                    <a href="/approve/{{ r.id }}"><button class="approve">Approve</button></a>
+                    <a href="/reject/{{ r.id }}"><button class="reject">Reject</button></a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- COMPLAINTS -->
+    <div id="complaints" class="card section">
+        <h3>Complaints</h3>
+
+        <table>
+            <tr>
+                <th>Student</th>
+                <th>Complaint</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for c in complaints %}
+            <tr>
+                <td>{{ c.name }}</td>
+                <td>{{ c.complaint }}</td>
+                <td>{{ c.status }}</td>
+                <td>
+                    {% if c.status != 'Resolved' %}
+                        <a href="/resolve/{{ c.id }}">
+                            <button class="resolve">Resolve</button>
+                        </a>
+                    {% else %}
+                        ✔ Done
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- ROOMS -->
+    <div id="rooms" class="card section">
+
+        <h3>Add Room</h3>
+
+        <form method="POST" action="/add_room" class="form-row">
+
+            <input type="text" name="room_no" placeholder="Room No" required>
+            <input type="number" name="capacity" placeholder="Capacity" required>
+            <input type="number" name="floor" placeholder="Floor" required>
+            <input type="number" name="sharing" placeholder="Sharing" required>
+
+            <input type="text" name="hostel_name" placeholder="Hostel Name" required>
+
+            <select name="hostel_type" required>
+                <option value="">Hostel Type</option>
+                <option value="Boy">Boys Hostel</option>
+                <option value="Girl">Girls Hostel</option>
+            </select>
+
+            <button type="submit">Add Room</button>
+
+        </form>
+
+        <br>
+
+        <h3>Room List</h3>
+
+        <table>
+            <tr>
+                <th>Room</th>
+                <th>Floor</th>
+                <th>Sharing</th>
+                <th>Capacity</th>
+                <th>Occupied</th>
+                <th>Vacancy</th>
+                <th>Hostel</th>
+                <th>Type</th>
+            </tr>
+
+            {% for room in rooms %}
+            <tr>
+                <td>{{ room.room_no }}</td>
+                <td>{{ room.floor }}</td>
+                <td>{{ room.sharing }}</td>
+                <td>{{ room.capacity }}</td>
+                <td>{{ room.occupied }}</td>
+                <td>{{ room.capacity - room.occupied }}</td>
+                <td>{{ room.hostel_name }}</td>
+                <td>{{ room.hostel_type }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+</div>
+
+<!-- JS -->
+<script>
+function showSection(id) {
+    let sections = document.querySelectorAll('.section');
+
+    sections.forEach(sec => {
+        sec.style.display = 'none';
+    });
+
+    document.getElementById(id).style.display = 'block';
+}
+
+// default page
+window.onload = function() {
+    showSection('students');
+}
+</script>
+
+</body>
+</html>

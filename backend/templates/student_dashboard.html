@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: #1e293b;
+            position: fixed;
+            padding: 20px;
+            color: white;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 10px;
+            margin: 10px 0;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover {
+            background: #334155;
+        }
+
+        /* Content */
+        .content {
+            margin-left: 240px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+            text-align: left;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+        }
+
+        .status-approved {
+            color: green;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            color: orange;
+        }
+
+        .status-rejected {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>🏠 Hostel</h2>
+
+    <a onclick="show('profile')">👤 Profile</a>
+    <a onclick="show('rooms')">🏠 Rooms</a>
+    <a onclick="show('requests')">📋 Requests</a>
+    <a onclick="show('complaints')">⚠ Complaints</a>
+
+    <a href="/logout">🚪 Logout</a>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+    <h2>Student Dashboard</h2>
+
+    <!-- PROFILE -->
+    <div id="profile" class="section card">
+        <h3>Profile</h3>
+
+        <p><b>Name:</b> {{ user.name }}</p>
+        <p><b>Email:</b> {{ user.email }}</p>
+
+        <p><b>Room:</b>
+            {% if user.room_no %}
+                Room {{ user.room_no }}
+            {% else %}
+                Not Assigned
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- ROOMS -->
+  <div id="rooms" class="section card" style="display:none;">
+    <h3>Available Rooms</h3>
+
+    {% if user.room_no %}
+        <p style="color: green;">Room already assigned</p>
+
+    {% else %}
+
+        {% if rooms %}
+            {% for room in rooms %}
+                <form method="POST" action="/request_room" style="margin-bottom:10px;">
+                    <input type="hidden" name="room_no" value="{{ room.room_no }}">
+                    <button>
+                        Room {{ room.room_no }} 
+                        ({{ room.capacity - room.occupied }} available)
+                    </button>
+                </form>
+            {% endfor %}
+        {% else %}
+            <p style="color:red;">No rooms available</p>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+    <!-- REQUESTS -->
+    <div id="requests" class="section card" style="display:none;">
+        <h3>Your Room Requests</h3>
+
+        <table>
+            <tr>
+                <th>Room</th>
+                <th>Status</th>
+            </tr>
+
+            {% for r in requests %}
+            <tr>
+                <td>{{ r.requested_room }}</td>
+                <td class="
+                    {% if r.status == 'Approved' %}status-approved
+                    {% elif r.status == 'Rejected' %}status-rejected
+                    {% else %}status-pending{% endif %}
+                ">
+                    {{ r.status }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- COMPLAINTS -->
+    <div id="complaints" class="section card" style="display:none;">
+        <h3>Raise Complaint</h3>
+
+        <form method="POST" action="/add_complaint">
+            <textarea name="complaint" placeholder="Enter complaint..." required></textarea>
+            <br><br>
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+
+</div>
+
+<!-- SCRIPT -->
+<script>
+function show(section) {
+    document.querySelectorAll('.section').forEach(div => {
+        div.style.display = 'none';
+    });
+
+    document.getElementById(section).style.display = 'block';
+}
+
+window.onload = function () {
+    show('profile');
+};
+</script>
+
+</body>
+</html>
